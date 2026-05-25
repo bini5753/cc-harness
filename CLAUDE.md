@@ -1,33 +1,118 @@
-# cc-harness 개발 프로젝트
+# cc-harness
 
-이 프로젝트는 cc-harness(자동 진화형 하네스 관리 시스템)를 개발한다.
-전체 설계 문서는 docs/ 디렉토리에 3개 파일로 분할되어 있다.
+**Version:** 0.1.0 | **Stack:** Shell (POSIX) + Python 3 | **Registry:** `~/.claude/harness-registry`
 
-## 현재 상태
-- **현재 Phase: 12 (미래)**
-- 완료된 Phase: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10.5, 11
-- 상세 진행 상태: PROGRESS.md 참조
+## What
 
-## 작업 프로토콜
-1. Phase 시작 시 → docs/PART3-implementation.md의 해당 Phase 체크리스트를 읽어라
-2. 아키텍처 참조 필요 시 → docs/PART1-architecture.md를 읽어라
-3. 컴포넌트 상세 필요 시 → docs/PART2-components.md를 읽어라
-4. 항상 계획서 → 승인 → 개발 → 스모크 테스트 순서를 지켜라
-5. 스모크 테스트 통과 없이 다음 Phase로 넘어가지 마라
+cc-harness is an auto-evolving environment bootstrapper for Claude Code projects. It profiles your
+project, generates a tuned Claude Code setup (CLAUDE.md, hooks, agents, permissions, guardrails,
+context budget), then keeps that setup improving over time — scouting new tools, propagating
+improvements across all your projects, and learning from session metrics.
 
-## 문서 읽기 가이드
-| Phase | 반드시 읽을 파일 | 참고할 파일 |
-|-------|----------------|------------|
-| 1 | PART3 (Phase 1 + 스킬 구조 + 지시사항) | PART1 (아키텍처 개요) |
-| 2 | PART3 (Phase 2) + PART2 (프로파일러) | PART1 (컨텍스트 전략) |
-| 3 | PART3 (Phase 3) + PART2 (환경 생성기, 컴포넌트 A~N) | PART1 (전략 섹션들) |
-| 4 | PART3 (Phase 4) + PART2 (프리플라이트) | — |
-| 5~9 | PART3 (해당 Phase) + PART2 (해당 레이어) | PART1 (필요 시) |
-| 10~11 | PART3 (해당 Phase) + PART2 (해당 레이어) | PART1 (Auto Mode/Cloud) |
+## Quick Start
 
-## Max 20x 플랜 특성
-- Auto Mode: 사용 불가 → acceptEdits 기본, 코드에는 플랜 분기 로직 구현
-- Code Review: 사용 불가 → 커스텀 code-reviewer 에이전트로 대체
-- Cloud Tasks: 사용 가능
-- Agent Teams: 사용 가능 (Opus 4.6)
-- 컨텍스트: 1M 토큰
+```bash
+./setup.sh                                     # First-time setup (creates registry dir)
+/harness init "describe your project here"     # Bootstrap a project environment
+/harness audit                                 # Audit current project's harness gaps
+sh tests/run-all.sh                            # Run the full test suite
+```
+
+## Commands
+
+```bash
+# Core harness lifecycle
+/harness init "description"    # Profile project → generate full Claude Code environment
+/harness audit                 # Gap analysis, context efficiency, improvement suggestions
+/harness rollback              # Restore from snapshot
+
+# Discovery & propagation
+/harness scout                 # Scan 10 sources for new tools/methodologies
+/harness propagate             # Push approved updates to all registered projects
+
+# Session & context
+/harness learn                 # Collect session metrics → auto-improve profile
+/harness context               # Analyze context budget, suggest optimizations
+/harness catchup               # Restore state between sessions
+
+# Automation & cloud
+/harness auto-mode             # Configure Auto Mode environment (Team plan+)
+/harness schedule              # Set up /loop + Scheduled Tasks + Cloud Tasks
+/harness ci-setup              # Generate GitHub Actions workflow
+/harness auto-fix              # Configure Cloud Auto-Fix
+
+# Management
+/harness cost                  # Model routing + cost analysis
+/harness parallel              # Parallel execution planning + worktrees
+/harness export / import       # Portable harness snapshots
+/harness migrate               # Registry schema migration
+/harness uninstall             # Clean removal
+
+# Shell utilities (direct)
+sh checker/preflight.sh <project_dir>           # 20-item preflight check
+sh checker/auto-fix.sh <project_dir>            # Auto-fix common issues
+sh checker/snapshot.sh create <project_dir>     # Save snapshot
+sh propagator/propagate.sh --dry-run            # Preview propagation
+sh orchestrator/workflow.sh status <dir>        # Harness health
+```
+
+## Architecture
+
+```
+cc-harness/
+├── SKILL.md              # Skill entry point — /harness command routing table
+├── core/                 # Registry, profiler, context budget, cost tracker, guardrails
+├── bootstrapper/         # 13 generator prompts (CLAUDE.md, hooks, agents, permissions…)
+├── checker/              # Preflight (20 checks), auto-fix, snapshot CRUD
+├── scout/                # Source scanner, pattern detector, eval runner (10 sources)
+├── propagator/           # Cross-project update queue, conflict check, backup
+├── learner/              # Session metrics collector, profile updater, suggest
+├── context/              # Budget analyzer, compact manager, session bridge
+├── orchestrator/         # Workflow orchestrator, parallel planner, worktree, cost
+├── automation/           # Auto Mode generator, schedule generator, permission analyzer
+├── cloud/                # GitHub Action generator, Cloud Tasks generator, code-review advisor
+├── lifecycle/            # Export, import, changelog, sanitize, uninstall
+├── commands/             # 22 /harness subcommand prompt files
+├── profiles/             # base.json, 6 project-type defaults, permission presets
+└── tests/                # 20 test suites (Phase 1-11 smoke tests)
+```
+
+`SKILL.md` is the entry point — Claude Code loads it and routes `/harness <subcommand>` calls to
+the matching prompt file under `commands/`. The registry at `~/.claude/harness-registry` stores
+per-project profiles, update queues, snapshots, and metrics.
+
+## Key Files
+
+```
+SKILL.md                              Skill definition + 22-command routing table
+core/registry.sh                      Registry init/read/write/lock/snapshot (POSIX)
+core/profiler.sh                      Directory analysis → project-type detection → profile JSON
+core/project-types.json               10 project type definitions with file signatures
+commands/harness-init.md              12-step init orchestration with approval gate
+checker/preflight.sh                  20-item preflight validation (--json output)
+scout/sources.json                    10 scout source definitions (npm/pip/MCP/GitHub Actions…)
+propagator/propagate.sh               Update queue → backup → apply → verify across projects
+profiles/defaults/                    6 project-type profiles (api-backend, web-frontend, ml…)
+tests/run-all.sh                      Runs all test-*.sh suites
+```
+
+## Configuration
+
+All configuration is via environment variables. See `.env.example`:
+
+| Variable | Required | Description |
+|---|---|---|
+| `HARNESS_REGISTRY_DIR` | No | Registry location (default: `~/.claude/harness-registry`) |
+| `ANTHROPIC_API_KEY` | Cloud/CI only | Required by generated GitHub Actions workflows |
+| `GITHUB_TOKEN` | Cloud/CI only | Required by cloud task generators |
+| `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | No | Enable Agent Teams (supported plans) |
+
+## Prerequisites
+
+- `jq` — JSON processing (`brew install jq` / `apt-get install jq`)
+- `python3` — Profile resolution, cost tracking, automation generators
+- Claude Code — For running `/harness` commands
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).

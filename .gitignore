@@ -44,5 +44,8 @@ secrets/
 # OS
 Thumbs.db
 
+# Source maps
+*.map
+
 # Test artifacts
 *.tmp
