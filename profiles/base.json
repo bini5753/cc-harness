@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "description": "cc-harness 공통 기반 프로파일. 모든 프로젝트 유형의 상위 템플릿.",
+  "context_budget": {
+    "claude_md_max_lines": 60,
+    "claude_md_max_tokens": 2000,
+    "rules_max_tokens": 1000,
+    "mcp_max_tokens_pct": 5,
+    "total_persistent_max_pct": 10,
+    "harness_self_max_pct": 3
+  },
+  "permission_profile": {
+    "default_mode": "acceptEdits",
+    "allow": [
+      "Read", "Glob", "Grep"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push --force)",
+      "Write(.env*)",
+      "Bash(curl * | bash)"
+    ]
+  },
+  "cli_preferences": {
+    "prefer_cli_over_mcp": true,
+    "max_mcp_servers": 5,
+    "deferred_tool_search": true
+  },
+  "cost_estimate": {
+    "primary_model": "sonnet",
+    "fallback_model": "haiku",
+    "agent_teams_model": "opus",
+    "effort_level": "medium"
+  },
+  "parallel_strategy": {
+    "max_concurrent_agents": 3,
+    "prefer_worktree_isolation": true,
+    "agent_teams_threshold": "complex multi-file refactoring"
+  },
+  "hooks": {
+    "required": [
+      "SessionStart(compact): post-compaction context reinject",
+      "PostCompact: compaction verification",
+      "PreToolUse: prompt injection scan",
+      "Stop: stop_hook_active safety check"
+    ]
+  },
+  "guardrails": {
+    "global_rules": ["R01", "R02", "R03", "R04", "R05", "R06", "R07"]
+  },
+  "session_bridge": {
+    "auto_memory_scope": "project",
+    "session_handoff": true
+  },
+  "scheduling": {
+    "loop_min_interval_minutes": 5,
+    "cloud_tasks_min_interval_hours": 1
+  }
+}

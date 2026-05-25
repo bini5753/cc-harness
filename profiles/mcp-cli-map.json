@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "description": "MCP vs CLI 매핑. CLI 우선 원칙을 따른다.",
+  "mappings": [
+    {"service": "github", "cli": "gh", "mcp": "github", "prefer": "cli", "reason": "gh는 Claude가 잘 아는 CLI. PR/이슈/릴리스 모두 지원"},
+    {"service": "docker", "cli": "docker", "mcp": null, "prefer": "cli", "reason": "docker CLI 완전 지원. MCP 불필요"},
+    {"service": "postgresql", "cli": "psql", "mcp": "postgres", "prefer": "cli", "reason": "psql로 직접 쿼리. MCP는 스키마 탐색용 보조"},
+    {"service": "mysql", "cli": "mysql", "mcp": "mysql", "prefer": "cli", "reason": "mysql CLI로 직접 쿼리. MCP는 보조"},
+    {"service": "slack", "cli": null, "mcp": "slack", "prefer": "mcp", "reason": "Slack API는 MCP가 편리. CLI 도구 부재"},
+    {"service": "jira", "cli": null, "mcp": "jira", "prefer": "mcp", "reason": "Jira REST API 복잡. MCP로 추상화"},
+    {"service": "aws", "cli": "aws", "mcp": "aws", "prefer": "cli", "reason": "aws CLI 완전 지원. MCP는 복잡한 워크플로우용"},
+    {"service": "gcp", "cli": "gcloud", "mcp": null, "prefer": "cli", "reason": "gcloud CLI 완전 지원"},
+    {"service": "sentry", "cli": "sentry-cli", "mcp": "sentry", "prefer": "cli", "reason": "sentry-cli로 릴리스/소스맵 관리"},
+    {"service": "datadog", "cli": null, "mcp": "datadog", "prefer": "mcp", "reason": "Datadog API는 MCP가 편리. CLI 제한적"},
+    {"service": "redis", "cli": "redis-cli", "mcp": null, "prefer": "cli", "reason": "redis-cli로 직접 조작. MCP 불필요"},
+    {"service": "elasticsearch", "cli": "curl", "mcp": "elasticsearch", "prefer": "cli", "reason": "curl로 REST API 직접 호출. MCP는 탐색 보조"},
+    {"service": "kubernetes", "cli": "kubectl", "mcp": null, "prefer": "cli", "reason": "kubectl 완전 지원. MCP 불필요"}
+  ],
+  "decision_tree": [
+    "cli_known",
+    "mcp_available_under_10_tools",
+    "api_via_curl",
+    "computer_use_last_resort"
+  ]
+}

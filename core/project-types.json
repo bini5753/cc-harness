@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "types": [
+    {
+      "id": "web-frontend",
+      "description": "프론트엔드 웹 앱 (React, Next.js, Vue, SPA)",
+      "file_signatures": ["package.json", "next.config.*", "vite.config.*", "webpack.config.*", "tsconfig.json", "src/App.*", "src/pages/", "src/components/"],
+      "keywords": ["react", "next", "vue", "angular", "frontend", "spa", "프론트엔드", "웹앱"],
+      "default_profile": "web-frontend"
+    },
+    {
+      "id": "api-backend",
+      "description": "API 서버 (REST, GraphQL, 인증)",
+      "file_signatures": ["manage.py", "app.py", "server.*", "routes/", "controllers/", "api/", "go.mod", "Cargo.toml", "pom.xml"],
+      "keywords": ["api", "rest", "graphql", "server", "backend", "서버", "백엔드", "인증"],
+      "default_profile": "api-backend"
+    },
+    {
+      "id": "data-pipeline",
+      "description": "데이터 수집/처리 (크롤링, ETL, 스케줄링)",
+      "file_signatures": ["airflow/", "dags/", "etl/", "scrapy.cfg", "pipeline/"],
+      "keywords": ["etl", "pipeline", "크롤링", "scraping", "데이터", "수집", "처리", "airflow"],
+      "default_profile": "data-pipeline-realtime"
+    },
+    {
+      "id": "data-pipeline-realtime",
+      "description": "실시간 데이터 (웹소켓, 스트리밍, 시세)",
+      "file_signatures": ["websocket/", "stream/", "kafka/", "redis/"],
+      "keywords": ["realtime", "websocket", "streaming", "실시간", "시세", "트레이딩", "봇"],
+      "default_profile": "data-pipeline-realtime"
+    },
+    {
+      "id": "automation-bot",
+      "description": "자동화 봇 (SNS 봇, 알림, 스케줄 발행)",
+      "file_signatures": ["bot/", "telegram/", "discord/", "slack/", "cron/"],
+      "keywords": ["bot", "봇", "자동화", "automation", "알림", "notification", "telegram", "discord", "slack"],
+      "default_profile": "automation-bot"
+    },
+    {
+      "id": "ml-service",
+      "description": "ML/AI 서비스 (학습, 추론, 데이터 축적)",
+      "file_signatures": ["model/", "models/", "train.py", "inference.py", "notebooks/", "*.ipynb", "requirements-ml.txt"],
+      "keywords": ["ml", "machine learning", "ai", "딥러닝", "학습", "추론", "모델", "pytorch", "tensorflow", "transformers"],
+      "default_profile": "ml-service"
+    },
+    {
+      "id": "cli-tool",
+      "description": "CLI 도구 (유틸리티, 스크립트)",
+      "file_signatures": ["bin/", "cli/", "cmd/", "setup.py", "setup.cfg", "pyproject.toml"],
+      "keywords": ["cli", "command", "tool", "utility", "도구", "스크립트"],
+      "default_profile": "api-backend"
+    },
+    {
+      "id": "fullstack",
+      "description": "풀스택 앱 (프론트+백엔드+DB)",
+      "file_signatures": ["frontend/", "backend/", "client/", "server/", "docker-compose.yml"],
+      "keywords": ["fullstack", "풀스택", "monorepo", "모노레포"],
+      "default_profile": "web-frontend"
+    },
+    {
+      "id": "content-agent",
+      "description": "콘텐츠 관리 에이전트 (생성, 편집, 배포 자동화)",
+      "file_signatures": ["content/", "templates/", "posts/", "articles/"],
+      "keywords": ["content", "콘텐츠", "블로그", "cms", "publishing", "편집"],
+      "default_profile": "content-agent"
+    },
+    {
+      "id": "hybrid",
+      "description": "복합형 (위 유형의 조합 또는 판별 불가)",
+      "file_signatures": [],
+      "keywords": [],
+      "default_profile": "api-backend"
+    }
+  ]
+}

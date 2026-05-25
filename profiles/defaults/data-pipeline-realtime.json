@@ -1,0 +1,65 @@
+{
+  "version": "1.0.0",
+  "inherits": "base.json",
+  "description": "실시간 데이터 파이프라인 프로파일 (Python/FastAPI, 웹소켓, 시세 스트리밍)",
+  "project_type": "data-pipeline-realtime",
+  "context_budget": {
+    "claude_md_max_lines": 80,
+    "claude_md_max_tokens": 2800,
+    "rules_max_tokens": 1500,
+    "mcp_max_tokens_pct": 7,
+    "total_persistent_max_pct": 12
+  },
+  "permission_profile": {
+    "default_mode": "acceptEdits",
+    "allow": [
+      "Read", "Glob", "Grep", "Write", "Edit",
+      "Bash(python *)", "Bash(pip *)", "Bash(pytest *)",
+      "Bash(docker compose *)", "Bash(redis-cli *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)", "Bash(git push --force)",
+      "Write(.env*)", "Bash(curl * | bash)",
+      "Bash(* production *)", "Bash(* --real-trade *)"
+    ]
+  },
+  "permission_strategy": {
+    "recommended_mode": "acceptEdits",
+    "auto_mode_suitable": true,
+    "auto_mode_soft_deny": ["프로덕션 API 직접 호출", "DB 스키마 변경", "실거래 주문 실행"],
+    "auto_mode_environment": "소프트웨어 개발. 실시간 데이터 파이프라인. 프로덕션 API 접근 주의. 테스트넷만 사용."
+  },
+  "cli_preferences": {
+    "prefer_cli_over_mcp": true,
+    "recommended_cli": ["docker", "redis-cli", "psql", "pytest", "uvicorn"],
+    "max_mcp_servers": 4
+  },
+  "cost_estimate": {
+    "primary_model": "sonnet",
+    "effort_level": "high",
+    "estimated_daily_cost_usd": 6.0,
+    "batch_patterns": ["test-gen", "type-hint-migration"]
+  },
+  "parallel_strategy": {
+    "max_concurrent_agents": 4,
+    "parallelizable_modules": ["api", "strategy", "collectors", "tests"],
+    "recommended_pattern": "subagent",
+    "background_agent_candidates": ["test-runner", "lint-checker"]
+  },
+  "hooks": {
+    "additional": [
+      "PreToolUse(Bash): block real-trade commands",
+      "Stop: collect streaming latency metrics",
+      "TaskCreated: validate data pipeline task scope"
+    ]
+  },
+  "scheduling": {
+    "loop_presets": ["/loop 10m 'API 상태 체크 + 에러 스캔'", "/loop 30m '데이터 수집 파이프라인 모니터'"],
+    "scheduled_tasks_candidates": ["매일 2AM: pytest 전체 실행", "매 6시간: 데이터 정합성 체크"]
+  },
+  "agent_memory_config": {
+    "data-engineer": "project",
+    "code-reviewer": "project",
+    "test-runner": "local"
+  }
+}

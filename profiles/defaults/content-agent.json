@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "inherits": "base.json",
+  "description": "콘텐츠 관리 에이전트 프로파일 (생성, 편집, 배포 자동화, Python/Node)",
+  "project_type": "content-agent",
+  "context_budget": {
+    "claude_md_max_lines": 50,
+    "claude_md_max_tokens": 1600,
+    "rules_max_tokens": 800,
+    "mcp_max_tokens_pct": 6,
+    "total_persistent_max_pct": 8
+  },
+  "permission_profile": {
+    "default_mode": "auto",
+    "allow": [
+      "Read", "Glob", "Grep", "Write", "Edit",
+      "Bash(python *)", "Bash(node *)", "Bash(npm *)",
+      "Bash(pytest *)", "Bash(hugo *)", "Bash(jekyll *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)", "Bash(git push --force)",
+      "Write(.env*)", "Bash(curl * | bash)",
+      "Bash(* publish --production *)"
+    ]
+  },
+  "permission_strategy": {
+    "recommended_mode": "auto",
+    "auto_mode_suitable": true,
+    "auto_mode_soft_deny": ["프로덕션 배포", "외부 CMS API 직접 호출", "결제 관련 콘텐츠 수정"],
+    "auto_mode_environment": "콘텐츠 관리 개발. 로컬 빌드/프리뷰 허용. 프로덕션 발행 시 수동 승인."
+  },
+  "cli_preferences": {
+    "prefer_cli_over_mcp": true,
+    "recommended_cli": ["python", "node", "npm", "gh", "hugo", "jekyll"],
+    "max_mcp_servers": 4
+  },
+  "cost_estimate": {
+    "primary_model": "haiku",
+    "effort_level": "low-medium",
+    "estimated_daily_cost_usd": 1.5,
+    "batch_patterns": ["content-gen", "test-gen"]
+  },
+  "parallel_strategy": {
+    "max_concurrent_agents": 2,
+    "parallelizable_modules": ["content", "templates", "assets", "tests"],
+    "recommended_pattern": "subagent",
+    "background_agent_candidates": ["content-validator"]
+  },
+  "hooks": {
+    "additional": [
+      "PreToolUse(Bash): block production publish",
+      "Stop: collect content generation metrics",
+      "PostCompact: reinject template structure context"
+    ]
+  },
+  "scheduling": {
+    "loop_presets": ["/loop 20m '콘텐츠 빌드 상태 + 링크 체크'"],
+    "scheduled_tasks_candidates": ["매일 8AM: 콘텐츠 품질 체크 + 깨진 링크 스캔"]
+  },
+  "agent_memory_config": {
+    "content-manager": "project",
+    "code-reviewer": "local"
+  }
+}

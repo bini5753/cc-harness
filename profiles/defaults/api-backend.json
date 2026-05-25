@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "inherits": "base.json",
+  "description": "API 백엔드 프로파일 (REST/GraphQL, 다중 언어, 인증/인가)",
+  "project_type": "api-backend",
+  "context_budget": {
+    "claude_md_max_lines": 70,
+    "claude_md_max_tokens": 2500,
+    "rules_max_tokens": 1300,
+    "mcp_max_tokens_pct": 6,
+    "total_persistent_max_pct": 11
+  },
+  "permission_profile": {
+    "default_mode": "acceptEdits",
+    "allow": [
+      "Read", "Glob", "Grep", "Write", "Edit",
+      "Bash(python *)", "Bash(go *)", "Bash(cargo *)",
+      "Bash(pytest *)", "Bash(docker *)", "Bash(psql *)",
+      "Bash(curl localhost:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)", "Bash(git push --force)",
+      "Write(.env*)", "Bash(curl * | bash)",
+      "Bash(* DROP DATABASE *)", "Bash(* migrate --fake *)"
+    ]
+  },
+  "permission_strategy": {
+    "recommended_mode": "acceptEdits",
+    "auto_mode_suitable": true,
+    "auto_mode_soft_deny": ["DB 스키마 마이그레이션", "인증 로직 변경", "프로덕션 배포"],
+    "auto_mode_environment": "백엔드 API 개발. 로컬 DB 접근 허용. 프로덕션 DB 직접 접근 금지."
+  },
+  "cli_preferences": {
+    "prefer_cli_over_mcp": true,
+    "recommended_cli": ["docker", "psql", "mysql", "pytest", "curl", "gh", "jq"],
+    "max_mcp_servers": 5
+  },
+  "cost_estimate": {
+    "primary_model": "sonnet",
+    "effort_level": "medium-high",
+    "estimated_daily_cost_usd": 5.0,
+    "batch_patterns": ["test-gen", "api-doc-gen", "type-hint-migration"]
+  },
+  "parallel_strategy": {
+    "max_concurrent_agents": 3,
+    "parallelizable_modules": ["routes", "services", "models", "tests"],
+    "recommended_pattern": "subagent",
+    "background_agent_candidates": ["test-runner", "api-doc-gen"]
+  },
+  "hooks": {
+    "additional": [
+      "PreToolUse(Bash): block destructive DB operations",
+      "Stop: collect API test coverage metrics",
+      "PostCompact: reinject API route map context"
+    ]
+  },
+  "scheduling": {
+    "loop_presets": ["/loop 10m 'pytest 실패 스캔 + API 응답 체크'"],
+    "scheduled_tasks_candidates": ["매일 2AM: 전체 테스트 + 커버리지 보고서", "매주 월: 의존성 업데이트 체크"]
+  },
+  "agent_memory_config": {
+    "backend-developer": "project",
+    "code-reviewer": "project",
+    "db-engineer": "project",
+    "test-runner": "local"
+  }
+}

@@ -1,0 +1,48 @@
+# Runtime state
+.DS_Store
+*.DS_Store
+
+# Claude Code local state
+.claude/
+.claude/settings.local.json
+.claude/.harness-compact-state.json
+*.local.json
+.harness-compact-state.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account.json
+.secrets/
+secrets/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+
+# Test artifacts
+*.tmp

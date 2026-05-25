@@ -1,0 +1,78 @@
+{
+  "version": "1.0.0",
+  "headless_presets": {
+    "read-only": {
+      "allowedTools": ["Read", "Grep", "Glob"],
+      "use_case": "CI 분석, 코드 리뷰, 감사"
+    },
+    "limited-write": {
+      "allowedTools": ["Read", "Write", "Edit", "Bash(test)", "Bash(pytest *)"],
+      "use_case": "버그 수정, 소규모 패치"
+    },
+    "full": {
+      "allowedTools": ["Read", "Write", "Edit", "Bash(*)"],
+      "use_case": "자동 생성, 전체 기능 개발"
+    },
+    "bare-read": {
+      "allowedTools": ["Read", "Grep"],
+      "use_case": "최고속 분석 (--bare), 최소 컨텍스트"
+    }
+  },
+  "auto_mode_presets": {
+    "web-frontend": {
+      "environment": "프론트엔드 웹 개발. TypeScript/React 프로젝트. 로컬 dev 서버 환경. npm/npx 명령 허용. 배포 및 publish 명령은 거부.",
+      "allow": [
+        "Read", "Write", "Edit", "Glob", "Grep",
+        "Bash(npm *)", "Bash(npx *)", "Bash(node *)",
+        "Bash(tsc *)", "Bash(eslint *)", "Bash(prettier *)",
+        "Bash(git add *)", "Bash(git commit *)"
+      ],
+      "soft_deny": [
+        "npm publish", "프로덕션 배포", "환경변수 파일 수정",
+        "git push --force", "node_modules 직접 수정"
+      ]
+    },
+    "api-backend": {
+      "environment": "백엔드 API 개발. REST/GraphQL 서버. 로컬 DB 접근 허용. 테스트 실행 허용. 프로덕션 DB 접근 및 스키마 변경 금지.",
+      "allow": [
+        "Read", "Write", "Edit", "Glob", "Grep",
+        "Bash(python *)", "Bash(go *)", "Bash(cargo *)",
+        "Bash(pytest *)", "Bash(docker *)", "Bash(psql *)",
+        "Bash(curl localhost:*)", "Bash(git add *)", "Bash(git commit *)"
+      ],
+      "soft_deny": [
+        "DB 스키마 마이그레이션", "인증/인가 로직 변경",
+        "프로덕션 배포", "시크릿/환경변수 수정",
+        "DROP/TRUNCATE SQL 실행"
+      ]
+    },
+    "data-pipeline-realtime": {
+      "environment": "실시간 데이터 파이프라인 개발. Python/FastAPI. 웹소켓/스트리밍. 테스트넷만 사용. 프로덕션 API 직접 호출 금지.",
+      "allow": [
+        "Read", "Write", "Edit", "Glob", "Grep",
+        "Bash(python *)", "Bash(pip *)", "Bash(pytest *)",
+        "Bash(docker compose *)", "Bash(redis-cli *)",
+        "Bash(git add *)", "Bash(git commit *)"
+      ],
+      "soft_deny": [
+        "프로덕션 API 직접 호출", "실거래 주문 실행",
+        "DB 스키마 변경", "카프카 토픽 삭제",
+        "프로덕션 Redis flush"
+      ]
+    },
+    "ml-service": {
+      "environment": "ML/AI 개발 환경. Python. 학습/추론 파이프라인. GPU 리소스 사용 주의. 학습 데이터/모델 가중치 삭제 금지.",
+      "allow": [
+        "Read", "Write", "Edit", "Glob", "Grep",
+        "Bash(python *)", "Bash(pip *)", "Bash(pytest *)",
+        "Bash(jupyter *)", "Bash(docker *)",
+        "Bash(git add *)", "Bash(git commit *)"
+      ],
+      "soft_deny": [
+        "GPU 전체 할당", "학습 데이터 삭제",
+        "모델 가중치 덮어쓰기", "프로덕션 모델 교체",
+        "대규모 데이터 다운로드 (>1GB)"
+      ]
+    }
+  }
+}

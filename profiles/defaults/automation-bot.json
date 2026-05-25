@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "inherits": "base.json",
+  "description": "자동화 봇 프로파일 (SNS 봇, 알림, 스케줄 발행, Python)",
+  "project_type": "automation-bot",
+  "context_budget": {
+    "claude_md_max_lines": 50,
+    "claude_md_max_tokens": 1800,
+    "rules_max_tokens": 800,
+    "mcp_max_tokens_pct": 8,
+    "total_persistent_max_pct": 9
+  },
+  "permission_profile": {
+    "default_mode": "manual",
+    "allow": [
+      "Read", "Glob", "Grep", "Write", "Edit",
+      "Bash(python *)", "Bash(pip *)", "Bash(pytest *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)", "Bash(git push --force)",
+      "Write(.env*)", "Bash(curl * | bash)",
+      "Bash(* send_message *)", "Bash(* post_tweet *)",
+      "Bash(* --production *)"
+    ]
+  },
+  "permission_strategy": {
+    "recommended_mode": "manual",
+    "auto_mode_suitable": false,
+    "auto_mode_soft_deny": ["외부 메시지 전송", "SNS 포스팅", "실제 알림 발송", "프로덕션 봇 재시작"],
+    "auto_mode_environment": "봇 개발 환경. 외부 서비스 API 호출은 반드시 수동 승인. 테스트 채널만 허용."
+  },
+  "cli_preferences": {
+    "prefer_cli_over_mcp": true,
+    "recommended_cli": ["python", "pytest", "docker", "crontab"],
+    "max_mcp_servers": 3
+  },
+  "cost_estimate": {
+    "primary_model": "haiku",
+    "effort_level": "medium",
+    "estimated_daily_cost_usd": 2.0,
+    "batch_patterns": ["test-gen"]
+  },
+  "parallel_strategy": {
+    "max_concurrent_agents": 2,
+    "parallelizable_modules": ["handlers", "schedulers", "tests"],
+    "recommended_pattern": "subagent",
+    "background_agent_candidates": ["test-runner"]
+  },
+  "hooks": {
+    "additional": [
+      "PreToolUse(Bash): block external API sends",
+      "Stop: collect bot runtime metrics",
+      "Notification: log outbound message attempts"
+    ]
+  },
+  "scheduling": {
+    "loop_presets": ["/loop 15m '봇 상태 체크 + 에러 로그 스캔'"],
+    "scheduled_tasks_candidates": ["매일 6AM: 봇 헬스체크 + 로그 분석"]
+  },
+  "agent_memory_config": {
+    "bot-developer": "project",
+    "code-reviewer": "local"
+  }
+}

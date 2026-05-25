@@ -1,0 +1,65 @@
+{
+  "version": "1.0.0",
+  "inherits": "base.json",
+  "description": "프론트엔드 웹 앱 프로파일 (TypeScript/React, SPA, Next.js)",
+  "project_type": "web-frontend",
+  "context_budget": {
+    "claude_md_max_lines": 60,
+    "claude_md_max_tokens": 2200,
+    "rules_max_tokens": 1200,
+    "mcp_max_tokens_pct": 5,
+    "total_persistent_max_pct": 10
+  },
+  "permission_profile": {
+    "default_mode": "auto",
+    "allow": [
+      "Read", "Glob", "Grep", "Write", "Edit",
+      "Bash(npm *)", "Bash(npx *)", "Bash(node *)",
+      "Bash(tsc *)", "Bash(eslint *)", "Bash(prettier *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)", "Bash(git push --force)",
+      "Write(.env*)", "Bash(curl * | bash)",
+      "Bash(npm publish *)"
+    ]
+  },
+  "permission_strategy": {
+    "recommended_mode": "auto",
+    "auto_mode_suitable": true,
+    "auto_mode_soft_deny": ["npm publish", "프로덕션 배포", "환경변수 파일 수정"],
+    "auto_mode_environment": "프론트엔드 개발. React/TypeScript. 로컬 dev 서버 환경. 배포 명령 주의."
+  },
+  "cli_preferences": {
+    "prefer_cli_over_mcp": true,
+    "recommended_cli": ["npm", "npx", "tsc", "eslint", "prettier", "gh"],
+    "max_mcp_servers": 4
+  },
+  "cost_estimate": {
+    "primary_model": "sonnet",
+    "effort_level": "medium",
+    "estimated_daily_cost_usd": 4.0,
+    "batch_patterns": ["test-gen", "component-scaffold"]
+  },
+  "parallel_strategy": {
+    "max_concurrent_agents": 3,
+    "parallelizable_modules": ["components", "pages", "utils", "tests"],
+    "recommended_pattern": "subagent",
+    "background_agent_candidates": ["test-runner", "type-checker"]
+  },
+  "hooks": {
+    "additional": [
+      "PreToolUse(Write): validate TypeScript before write",
+      "Stop: collect build metrics",
+      "PostCompact: reinject component tree context"
+    ]
+  },
+  "scheduling": {
+    "loop_presets": ["/loop 10m 'tsc --noEmit + eslint 오류 체크'"],
+    "scheduled_tasks_candidates": ["매일 3AM: 의존성 보안 감사", "매일 11PM: 번들 사이즈 보고서"]
+  },
+  "agent_memory_config": {
+    "ui-developer": "project",
+    "code-reviewer": "project",
+    "test-runner": "local"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "_comment": "Scout source definitions — where to look for new tools/methodologies",
+  "sources": [
+    {
+      "id": "npm_registry",
+      "name": "npm Registry",
+      "type": "package_registry",
+      "languages": ["javascript", "typescript"],
+      "check_method": "npm_outdated",
+      "description": "npm 패키지 업데이트 + 보안 감사",
+      "signals": [
+        {"check": "npm outdated --json", "type": "outdated_deps"},
+        {"check": "npm audit --json", "type": "security_audit"}
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pip_registry",
+      "name": "PyPI Registry",
+      "type": "package_registry",
+      "languages": ["python"],
+      "check_method": "pip_outdated",
+      "description": "pip 패키지 업데이트 + 보안 감사",
+      "signals": [
+        {"check": "pip list --outdated --format=json", "type": "outdated_deps"},
+        {"check": "pip-audit --format=json", "type": "security_audit"}
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cargo_registry",
+      "name": "crates.io Registry",
+      "type": "package_registry",
+      "languages": ["rust"],
+      "check_method": "cargo_outdated",
+      "description": "Rust 크레이트 업데이트 + 보안 감사",
+      "signals": [
+        {"check": "cargo outdated --format json", "type": "outdated_deps"},
+        {"check": "cargo audit --json", "type": "security_audit"}
+      ],
+      "enabled": true
+    },
+    {
+      "id": "go_modules",
+      "name": "Go Modules",
+      "type": "package_registry",
+      "languages": ["go"],
+      "check_method": "go_outdated",
+      "description": "Go 모듈 업데이트 확인",
+      "signals": [
+        {"check": "go list -u -m -json all", "type": "outdated_deps"}
+      ],
+      "enabled": true
+    },
+    {
+      "id": "mcp_servers",
+      "name": "MCP Server Ecosystem",
+      "type": "tool_ecosystem",
+      "languages": ["*"],
+      "check_method": "mcp_scan",
+      "description": "프로젝트 유형에 유용한 MCP 서버 탐색",
+      "catalog": {
+        "database": ["@anthropic/mcp-postgres", "@anthropic/mcp-sqlite"],
+        "search": ["@anthropic/mcp-brave-search"],
+        "filesystem": ["@anthropic/mcp-filesystem"],
+        "git": ["@anthropic/mcp-git"],
+        "memory": ["@anthropic/mcp-memory"],
+        "monitoring": ["@anthropic/mcp-sentry"],
+        "cloud": ["@anthropic/mcp-cloudflare", "@anthropic/mcp-aws"]
+      },
+      "enabled": true
+    },
+    {
+      "id": "cli_tools",
+      "name": "CLI Tool Updates",
+      "type": "tool_ecosystem",
+      "languages": ["*"],
+      "check_method": "cli_version_check",
+      "description": "프로젝트에서 사용하는 CLI 도구 업데이트 확인",
+      "tools": {
+        "javascript": ["eslint", "prettier", "vitest", "playwright"],
+        "typescript": ["tsc", "tsx", "eslint", "prettier"],
+        "python": ["ruff", "mypy", "pytest", "black"],
+        "rust": ["clippy", "rustfmt", "cargo-nextest"],
+        "go": ["golangci-lint", "gofumpt"]
+      },
+      "enabled": true
+    },
+    {
+      "id": "claude_powerup",
+      "name": "Claude Code /powerup Lessons",
+      "type": "interactive_lesson",
+      "languages": ["*"],
+      "check_method": "powerup_check",
+      "description": "[v5] Claude Code /powerup 인터랙티브 레슨 — 새로운 기능/워크플로우 학습 기회 탐색",
+      "topics": [
+        "hooks",
+        "agents",
+        "mcp",
+        "context-management",
+        "parallel-execution",
+        "auto-mode",
+        "scheduling"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "code_review",
+      "name": "Code Review Feature",
+      "type": "platform_feature",
+      "languages": ["*"],
+      "check_method": "code_review_check",
+      "description": "[v5] Claude Code Review 기능 — Team/Enterprise 플랜 전용, 자동 PR 리뷰",
+      "requirements": {
+        "plans": ["team", "enterprise"],
+        "setup": "GitHub App 설치 + 리포지토리 연결"
+      },
+      "enabled": true
+    },
+    {
+      "id": "github_actions",
+      "name": "GitHub Actions / claude-code-action",
+      "type": "ci_integration",
+      "languages": ["*"],
+      "check_method": "github_action_check",
+      "description": "claude-code-action 워크플로우 설정 기회 탐색",
+      "enabled": true
+    },
+    {
+      "id": "anthropic_docs",
+      "name": "Anthropic Documentation",
+      "type": "documentation",
+      "languages": ["*"],
+      "check_method": "docs_check",
+      "description": "Claude Code 공식 문서 기반 새 기능/모범 사례 탐색",
+      "enabled": true
+    }
+  ],
+  "scan_config": {
+    "max_sources_per_scan": 5,
+    "timeout_per_source_seconds": 30,
+    "cache_ttl_hours": 24,
+    "min_scan_interval_minutes": 60
+  }
+}
